@@ -1,0 +1,75 @@
+# FormFlow — 3-Tier Docker Compose Stack
+# Zero secrets are hardcoded here. All credentials are injected at runtime
+# from .env (chmod 600 on the production Linux VM; never committed to Git).
+
+services:
+  frontend:
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME must be set in .env}/formflow-frontend:${IMAGE_TAG:?IMAGE_TAG must be set in .env}
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: formflow-frontend
+    restart: unless-stopped
+    ports:
+      # Port 80 Rule: ONLY public host port exposed by the entire stack
+      - "80:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - frontend_net
+
+  backend:
+    image: ${DOCKERHUB_USERNAME:?DOCKERHUB_USERNAME must be set in .env}/formflow-backend:${IMAGE_TAG:?IMAGE_TAG must be set in .env}
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: formflow-backend
+    restart: unless-stopped
+    # No host ports published — reachable only via Nginx on frontend_net
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      BACKEND_PORT: ${BACKEND_PORT:-3000}
+      DB_HOST: db
+      DB_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+      APP_VERSION: ${IMAGE_TAG:?IMAGE_TAG must be set in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - backend_net
+
+  db:
+    image: postgres:15-alpine
+    container_name: formflow-db
+    restart: unless-stopped
+    # Strictly isolated on internal backend_net — zero public host ports
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
+    volumes:
+      - formflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - backend_net
+
+networks:
+  frontend_net:
+    driver: bridge
+  backend_net:
+    driver: bridge
+    internal: true
+
+volumes:
+  formflow_pgdata:
+    name: formflow_pgdata
