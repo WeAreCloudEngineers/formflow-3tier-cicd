@@ -29,11 +29,14 @@ jobs:
           fi
 
       - name: Configure ephemeral SSH key
+        env:
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\n' "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/formflow_deploy_key
+          printf '%s\n' "${VM_SSH_KEY}" | tr -d '\r' > ~/.ssh/formflow_deploy_key
           chmod 600 ~/.ssh/formflow_deploy_key
+          ssh-keygen -y -f ~/.ssh/formflow_deploy_key > /dev/null
           ssh-keyscan -H "${VM_HOST}" >> ~/.ssh/known_hosts 2>/dev/null
 
       - name: Execute rollback.sh on Linux VM
