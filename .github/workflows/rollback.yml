@@ -1,0 +1,62 @@
+name: FormFlow Production Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: "Immutable tag to restore (e.g. v1.0.2-a1b2c3d), or 'previous' for last known-good"
+        required: true
+        default: "previous"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  rollback:
+    name: Rollback Production Containers on Linux VM
+    runs-on: ubuntu-latest
+    env:
+      TARGET_TAG: ${{ inputs.target_tag }}
+      VM_HOST: ${{ secrets.VM_HOST }}
+      VM_USER: ${{ secrets.VM_USER }}
+    steps:
+      - name: Reject bare latest tag
+        run: |
+          if [[ "${TARGET_TAG}" == "latest" ]]; then
+            echo "ERROR: Rolling back to ':latest' is strictly prohibited." >&2
+            exit 1
+          fi
+
+      - name: Configure ephemeral SSH key
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/formflow_deploy_key
+          chmod 600 ~/.ssh/formflow_deploy_key
+          ssh-keyscan -H "${VM_HOST}" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Execute rollback.sh on Linux VM
+        run: |
+          ssh -i ~/.ssh/formflow_deploy_key "${VM_USER}@${VM_HOST}" \
+            "/opt/formflow/scripts/rollback.sh '${TARGET_TAG}' 'github-actions-rollback:${{ github.actor }}'"
+
+      - name: Verify public Port 80 health and version after rollback
+        run: |
+          curl -fsS "http://${VM_HOST}/api/health"
+          echo ""
+          curl -fsS "http://${VM_HOST}/api/version"
+          echo ""
+
+      - name: Publish rollback summary
+        run: |
+          {
+            echo "### FormFlow Production Rollback Completed"
+            echo "- **Requested Target:** \`${TARGET_TAG}\`"
+            echo "- **Triggered By:** \`${{ github.actor }}\`"
+            echo "- **Verification:** Public Port 80 \`/api/health\` and \`/api/version\` passed"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: Clean up ephemeral SSH key
+        if: always()
+        run: rm -f ~/.ssh/formflow_deploy_key

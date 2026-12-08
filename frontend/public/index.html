@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FormFlow — SaaS Form Builder &amp; Submissions</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">FF</span>
+        <div>
+          <h1>FormFlow</h1>
+          <p class="subtitle">3-Tier Containerized SaaS • Port 80 Release Dashboard</p>
+        </div>
+      </div>
+      <div class="status-group">
+        <span id="health-pill" class="pill pill-neutral">Checking health…</span>
+        <span id="version-pill" class="pill pill-version">Release: loading…</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-grid" aria-label="System Metrics">
+      <article class="kpi-card">
+        <span class="kpi-label">Total Forms</span>
+        <strong id="kpi-forms" class="kpi-value">—</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Total Submissions</span>
+        <strong id="kpi-submissions" class="kpi-value">—</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Database Tier</span>
+        <strong id="kpi-db" class="kpi-value">—</strong>
+      </article>
+      <article class="kpi-card">
+        <span class="kpi-label">Active Production Tag</span>
+        <strong id="kpi-version" class="kpi-value mono">—</strong>
+      </article>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <div class="workspace-grid">
+      <section class="panel" aria-label="Manage Forms">
+        <div class="panel-header">
+          <h2>1. Create a Form</h2>
+        </div>
+        <form id="create-form" class="stack">
+          <label>
+            Form Title
+            <input type="text" id="form-title" placeholder="e.g., Investor Demo Feedback" required minlength="2" maxlength="120" />
+          </label>
+          <label>
+            Description
+            <textarea id="form-description" rows="2" placeholder="What are you collecting with this form?"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Create Form</button>
+        </form>
+
+        <hr class="divider" />
+
+        <div class="panel-header">
+          <h2>Forms Directory</h2>
+          <button id="refresh-btn" type="button" class="btn btn-ghost">Refresh</button>
+        </div>
+        <ul id="forms-list" class="card-list">
+          <li class="empty">Loading forms…</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-label="Submit Response and View Feed">
+        <div class="panel-header">
+          <h2>2. Submit a Response</h2>
+        </div>
+        <form id="submit-response-form" class="stack">
+          <label>
+            Target Form
+            <select id="submission-form-id" required></select>
+          </label>
+          <div class="two-col">
+            <label>
+              Your Name
+              <input type="text" id="respondent-name" placeholder="Ada Lovelace" required minlength="2" maxlength="120" />
+            </label>
+            <label>
+              Email Address
+              <input type="email" id="respondent-email" placeholder="ada@company.com" required />
+            </label>
+          </div>
+          <label>
+            Experience Rating (1–5)
+            <select id="respondent-rating" required>
+              <option value="5">5 — Excellent</option>
+              <option value="4">4 — Good</option>
+              <option value="3">3 — Neutral</option>
+              <option value="2">2 — Needs Work</option>
+              <option value="1">1 — Poor</option>
+            </select>
+          </label>
+          <label>
+            Feedback Message
+            <textarea id="respondent-message" rows="2" placeholder="Share your thoughts…"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Submit to PostgreSQL</button>
+        </form>
+
+        <hr class="divider" />
+
+        <div class="panel-header">
+          <h2>Recent Persisted Submissions</h2>
+        </div>
+        <ul id="submissions-list" class="card-list">
+          <li class="empty">Loading submissions…</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>FormFlow • Group 1 Compulsory Capstone (Nginx → Node 22 → PostgreSQL 15)</span>
+      <span class="footer-links">
+        <a href="/api/health" target="_blank" rel="noopener">/api/health</a>
+        ·
+        <a href="/api/version" target="_blank" rel="noopener">/api/version</a>
+        ·
+        <strong id="footer-version" class="mono">version: —</strong>
+      </span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
