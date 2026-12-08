@@ -6,10 +6,10 @@ set -euo pipefail
 # Port 5432 (PostgreSQL) is never exposed to the public internet.
 
 RESOURCE_GROUP="${AZURE_RESOURCE_GROUP:-rg-formflow-prod}"
-LOCATION="${AZURE_LOCATION:-uksouth}"
+LOCATION="${AZURE_LOCATION:-canadaeast}"
 VM_NAME="${VM_NAME:-vm-formflow-prod}"
-VM_SIZE="${VM_SIZE:-Standard_B2s}"
-ADMIN_USER="${VM_ADMIN_USER:-azureuser}"
+VM_SIZE="${VM_SIZE:-Standard_B2als_v2}"
+ADMIN_USER="${VM_ADMIN_USER:-formflow_user}"
 SSH_PUB_KEY="${SSH_PUBLIC_KEY_PATH:-$HOME/.ssh/id_ed25519.pub}"
 
 if [[ ! -f "${SSH_PUB_KEY}" ]]; then

@@ -45,4 +45,5 @@ Structure each major design decision in your Markdown file using these 6 heading
 
 | Date | Section | Phase 0 Plan | Actual Implementation | Reason for Divergence |
 | :--- | :--- | :--- | :--- | :--- |
-| — | — | *(None yet)* | — | — |
+| 2026-12-08 | 2.1 / Infra | `uksouth` / `Standard_B2s` / `azureuser` | `canadaeast` / `Standard_B2als_v2` (2 vCPU, 4 GiB RAM) / `formflow_user` | Shared Azure subscription reached 4-vCPU regional quota in `southafricanorth`; `canadaeast` provided fresh quota with equivalent 2 vCPU / 4 GiB specs. |
+| 2026-12-08 | 2.1 / Compose | Static `ports: ["80:80"]` | `ports: ["${FRONTEND_PORT:-80}:80"]` | Keeps production Linux VM strictly on Port 80 by default while allowing local Windows developers to run Compose when host Port 80 is occupied. |

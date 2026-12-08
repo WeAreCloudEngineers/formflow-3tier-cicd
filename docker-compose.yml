@@ -11,8 +11,9 @@ services:
     container_name: formflow-frontend
     restart: unless-stopped
     ports:
-      # Port 80 Rule: ONLY public host port exposed by the entire stack
-      - "80:80"
+      # Port 80 Rule: ONLY public host port exposed by the entire stack (defaults to 80
+      # on the production VM; override FRONTEND_PORT in local .env if host port 80 is busy)
+      - "${FRONTEND_PORT:-80}:80"
     depends_on:
       backend:
         condition: service_healthy

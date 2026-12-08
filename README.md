@@ -90,8 +90,8 @@ npm test
    ```
 2. **Bootstrap Docker, UFW, and `/opt/formflow` on the VM:**
    ```bash
-   scp scripts/setup-docker-vm.sh .env.example azureuser@<PUBLIC_IP>:/tmp/
-   ssh azureuser@<PUBLIC_IP> "bash /tmp/setup-docker-vm.sh"
+   scp scripts/setup-docker-vm.sh .env.example formflow_user@<PUBLIC_IP>:/tmp/
+   ssh formflow_user@<PUBLIC_IP> "bash /tmp/setup-docker-vm.sh"
    # On VM: copy .env.example -> /opt/formflow/.env, set real DB secrets, and run:
    chmod 600 /opt/formflow/.env
    ```
@@ -107,14 +107,14 @@ npm test
 ### Verify Exact Live Production Version
 ```bash
 curl -fsS http://<PUBLIC_IP>/api/version
-ssh azureuser@<PUBLIC_IP> "docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}' && tail -n 5 /opt/formflow/deploy_history.log"
+ssh formflow_user@<PUBLIC_IP> "docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}' && tail -n 5 /opt/formflow/deploy_history.log"
 ```
 
 ### Execute Fast Rollback
 - **Option 1 (GitHub Actions):** **Actions → FormFlow Production Rollback → Run workflow** (`target_tag: previous` or an explicit tag such as `v1.0.4-a1b2c3d`).
 - **Option 2 (Direct on VM):**
   ```bash
-  ssh azureuser@<PUBLIC_IP> "/opt/formflow/scripts/rollback.sh"
+  ssh formflow_user@<PUBLIC_IP> "/opt/formflow/scripts/rollback.sh"
   ```
 
 ---
