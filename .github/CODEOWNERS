@@ -1,0 +1,36 @@
+# ======================================================================
+# Group 1 — FormFlow 3-Tier CI/CD CODEOWNERS
+# ======================================================================
+
+# Default fallback: Group Lead reviews everything
+*                                       @JzwylFSE
+
+# Governance, workflow, and repo config (Group Lead only)
+/.github/                               @JzwylFSE
+/CONTRIBUTING.md                        @JzwylFSE
+/README.md                              @JzwylFSE
+
+# ----------------------------------------------------------------------
+# Phase 0 Deliverables
+# Team Lead & Group Lead (@JzwylFSE) reviews member PRs -> consolidates into develop
+# ----------------------------------------------------------------------
+
+# Section 2.1: Tier Boundaries (Lead & Final Reviewer: Jah'swill @JzwylFSE)
+/docs/phase-0/tier-boundaries/          @JzwylFSE
+
+# Section 2.2: Versioning & Tagging Strategy (Lead & Final Reviewer: Jah'swill @JzwylFSE)
+/docs/phase-0/versioning-tagging/       @JzwylFSE
+
+# Section 2.3: Secrets Handling Plan (Lead & Final Reviewer: Jah'swill @JzwylFSE)
+/docs/phase-0/secrets-plan/             @JzwylFSE
+
+# ----------------------------------------------------------------------
+# Week 2 & 3 Implementation (Group Lead Controlled)
+# Uncomment or assign squad leads as implementation branches open
+# ----------------------------------------------------------------------
+# /frontend/                            @JzwylFSE
+# /backend/                             @JzwylFSE
+# /scripts/                             @JzwylFSE
+# /docker-compose.yml                   @JzwylFSE
+# /docs/incident-report.md              @JzwylFSE
+# /screenshots/                         @JzwylFSE

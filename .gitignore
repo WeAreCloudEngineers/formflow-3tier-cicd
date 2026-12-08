@@ -1,0 +1,32 @@
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+
+# SSH keys & certificates
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Node.js / frontend & backend artifacts
+node_modules/
+npm-debug.log*
+yarn-error.log*
+dist/
+build/
+
+# Docker & local logs
+*.log
+deploy_history.log
+
+# Python / scripting artifacts
+.venv/
+__pycache__/
+*.pyc
+
+# OS & Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
