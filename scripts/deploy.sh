@@ -56,14 +56,18 @@ for i in $(seq 1 20); do
 done
 
 if [[ "${HEALTH_OK}" != "true" ]]; then
-  echo "ERROR: Post-deployment health check failed after 40s!" >&2
+  TIMESTAMP="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  echo "${TIMESTAMP} | DEPLOY_FAILED | ${NEW_TAG} | ${PREVIOUS_TAG} | ${INITIATOR}" >> "${HISTORY_LOG}"
+  echo "ERROR: Post-deployment health check failed after 40s! Logged DEPLOY_FAILED." >&2
   docker compose ps >&2
-  docker compose logs --tail=40 backend >&2
+  docker compose logs --tail=40 frontend backend >&2
   exit 1
 fi
 
 LIVE_VERSION_JSON="$(curl -fsS http://127.0.0.1/api/version)"
 if [[ "${LIVE_VERSION_JSON}" != *"${NEW_TAG}"* ]]; then
+  TIMESTAMP="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
+  echo "${TIMESTAMP} | DEPLOY_FAILED | ${NEW_TAG} | ${PREVIOUS_TAG} | ${INITIATOR}" >> "${HISTORY_LOG}"
   echo "ERROR: /api/version mismatch! Expected ${NEW_TAG}, got: ${LIVE_VERSION_JSON}" >&2
   exit 1
 fi
