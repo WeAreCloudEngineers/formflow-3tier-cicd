@@ -119,6 +119,24 @@ ssh formflow_user@<PUBLIC_IP> "docker ps --format 'table {{.Names}}\t{{.Image}}\
 
 ---
 
+## Verification Evidence & Incident Report
+
+All deployment, rollback, persistence, and security proofs are archived in [`screenshots/`](screenshots/) alongside the complete 5-part post-incident diagnosis in [`docs/incident-report.md`](docs/incident-report.md):
+
+| Evidence Artifact | Description |
+| :--- | :--- |
+| [`docs/architecture.png`](docs/architecture.png) | 3-tier topology, dual networks, `formflow_pgdata` volume, Port 80 entry point & CI/CD flow |
+| [`screenshots/02a-docker-hub-frontend-tags.png`](screenshots/02a-docker-hub-frontend-tags.png) & [`02b-docker-hub-backend-tags.png`](screenshots/02b-docker-hub-backend-tags.png) | Docker Hub immutable tags (`v1.0.4-64fa8b9`, zero `:latest`) |
+| [`screenshots/03-github-actions-deploy-success.png`](screenshots/03-github-actions-deploy-success.png) | Green GitHub Actions Run #4 (CI → Docker Hub push → SSH deploy → Port 80 verify) |
+| [`screenshots/04-vm-docker-ps-and-env.png`](screenshots/04-vm-docker-ps-and-env.png) | Live `20.175.93.95` container health, `deploy_history.log`, internal network & DB row counts |
+| [`screenshots/05-live-app-port-80.png`](screenshots/05-live-app-port-80.png) | Live Port 80 browser view (`http://20.175.93.95`, Release `v1.0.4-64fa8b9`, persisted PostgreSQL data) |
+| [`screenshots/06b-broken-release-browser.png`](screenshots/06b-broken-release-browser.png) & [`06c-broken-release-vm-diagnosis.png`](screenshots/06c-broken-release-vm-diagnosis.png) | Controlled Release 2 (`v1.0.6-c8f2541`) `502 Bad Gateway` symptom & 4-step VM troubleshooting |
+| [`screenshots/07a-github-actions-rollback-success.png`](screenshots/07a-github-actions-rollback-success.png), [`07b-restored-release-browser.png`](screenshots/07b-restored-release-browser.png) & [`07c-rollback-vm-verification.png`](screenshots/07c-rollback-vm-verification.png) | 19-second GitHub Actions Rollback back to `v1.0.4-64fa8b9` with PostgreSQL records 100% preserved |
+| [`screenshots/08-secrets-and-firewall-audit.png`](screenshots/08-secrets-and-firewall-audit.png) | `chmod 600 .env`, UFW Ports 22 & 80 only, zero DB creds in frontend, clean `docker history` & Git |
+| [`docs/incident-report.md`](docs/incident-report.md) | 5-part Incident Report (Symptom, Investigation Trail, Root Cause, Fix + Proof, Design Reflection) |
+
+---
+
 ## Teardown (Clean Up Cloud Resources)
 
 ```bash
