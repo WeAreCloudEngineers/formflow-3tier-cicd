@@ -1,0 +1,29 @@
+﻿formflow_user@vm-formflow-prod:/opt/formflow$ curl -i -sS http://127.0.0.1/api/health
+HTTP/1.1 502 Bad Gateway
+Server: nginx/1.31.10
+Content-Type: text/html
+<html><head><title>502 Bad Gateway</title></head><body><center><h1>502 Bad Gateway</h1></center></body></html>
+
+formflow_user@vm-formflow-prod:/opt/formflow$ docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES               IMAGE                                       STATUS                   PORTS
+formflow-frontend   jzwylfse/formflow-frontend:v1.0.6-c8f2541   Up 3 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+formflow-backend    jzwylfse/formflow-backend:v1.0.6-c8f2541    Up 3 minutes (healthy)   3000/tcp
+formflow-db         postgres:15-alpine                          Up 21 hours (healthy)    5432/tcp
+
+formflow_user@vm-formflow-prod:/opt/formflow$ docker exec formflow-backend node -e "require('http').get('http://127.0.0.1:3000/api/health', r => { console.log('INTERNAL_STATUS=' + r.statusCode); r.pipe(process.stdout); })"
+INTERNAL_STATUS=200
+{"status":"ok","service":"formflow-backend","database":"connected","version":"v1.0.6-c8f2541","timestamp":"2026-12-09T18:36:25.948Z"}
+
+formflow_user@vm-formflow-prod:/opt/formflow$ docker logs --tail=3 formflow-frontend
+2026/12/09 18:36:25 [error] 30#30: *54 connect() failed (111: Connection refused) while connecting to upstream,
+  request: "GET /api/health HTTP/1.1", upstream: "http://172.18.0.2:5000/api/health", host: "127.0.0.1"
+172.18.0.1 - - [09/Dec/2026:18:36:25 +0000] "GET /api/health HTTP/1.1" 502 158 "-" "curl/7.81.0" "-"
+
+formflow_user@vm-formflow-prod:/opt/formflow$ grep IMAGE_TAG /opt/formflow/.env && cat /opt/formflow/deploy_history.log
+IMAGE_TAG=v1.0.6-c8f2541
+2026-12-08T21:10:05Z | DEPLOY | v1.0.4-64fa8b9 | v1.0.0-pending | github-actions:JzwylFSE
+
+formflow_user@vm-formflow-prod:/opt/formflow$ docker exec formflow-db psql -U formflow_user -d formflow -c "SELECT (SELECT count(*) FROM forms) AS forms_count, (SELECT count(*) FROM submissions) AS submissions_count;"
+ forms_count | submissions_count
+-------------+-------------------
+           2 |                 1

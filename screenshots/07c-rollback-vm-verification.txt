@@ -1,0 +1,24 @@
+﻿formflow_user@vm-formflow-prod:/opt/formflow$ docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}"
+NAMES               IMAGE                                       STATUS                   PORTS
+formflow-frontend   jzwylfse/formflow-frontend:v1.0.4-64fa8b9   Up 3 minutes (healthy)   0.0.0.0:80->80/tcp, [::]:80->80/tcp
+formflow-backend    jzwylfse/formflow-backend:v1.0.4-64fa8b9    Up 3 minutes (healthy)   3000/tcp
+formflow-db         postgres:15-alpine                          Up 36 hours (healthy)    5432/tcp
+
+formflow_user@vm-formflow-prod:/opt/formflow$ cat /opt/formflow/deploy_history.log
+2026-12-08T21:10:05Z | DEPLOY   | v1.0.4-64fa8b9 | v1.0.0-pending | github-actions:JzwylFSE
+2026-12-10T08:50:42Z | ROLLBACK | v1.0.4-64fa8b9 | v1.0.0-pending | github-actions-rollback:JzwylFSE
+
+formflow_user@vm-formflow-prod:/opt/formflow$ curl -fsS http://127.0.0.1/api/health
+{"status":"ok","service":"formflow-backend","database":"connected","version":"v1.0.4-64fa8b9","timestamp":"2026-12-10T08:54:17.046Z"}
+
+formflow_user@vm-formflow-prod:/opt/formflow$ curl -fsS http://127.0.0.1/api/version
+{"service":"formflow-backend","version":"v1.0.4-64fa8b9","environment":"production","startedAt":"2026-12-10T08:50:34.426Z"}
+
+formflow_user@vm-formflow-prod:/opt/formflow$ grep -E '^IMAGE_TAG=' /opt/formflow/.env
+IMAGE_TAG=v1.0.4-64fa8b9
+
+formflow_user@vm-formflow-prod:/opt/formflow$ docker exec formflow-db psql -U formflow_user -d formflow -c "SELECT (SELECT count(*) FROM forms) AS forms_count, (SELECT count(*) FROM submissions) AS submissions_count;"
+ forms_count | submissions_count
+-------------+-------------------
+           2 |                 1
+(1 row)

@@ -42,10 +42,28 @@ jobs:
           POSTGRES_PASSWORD: ci-placeholder-not-a-secret
         run: docker compose config --quiet
 
-      - name: Validate Frontend & Backend Dockerfiles build cleanly
+      - name: Run full-stack 3-tier Compose integration smoke test
+        env:
+          DOCKERHUB_USERNAME: ci-placeholder
+          IMAGE_TAG: v1.0.0-cicheck
+          POSTGRES_DB: formflow
+          POSTGRES_USER: formflow_user
+          POSTGRES_PASSWORD: ci-placeholder-not-a-secret
+          FRONTEND_PORT: 8080
         run: |
-          docker build -t formflow-frontend:ci-check ./frontend
-          docker build -t formflow-backend:ci-check ./backend
+          docker compose up --build -d --wait
+          curl -fsS http://127.0.0.1:8080/api/health | grep -q '"database":"connected"'
+          curl -fsS http://127.0.0.1:8080/api/version | grep -q 'v1.0.0-cicheck'
+
+      - name: Tear down CI smoke-test stack
+        if: always()
+        env:
+          DOCKERHUB_USERNAME: ci-placeholder
+          IMAGE_TAG: v1.0.0-cicheck
+          POSTGRES_DB: formflow
+          POSTGRES_USER: formflow_user
+          POSTGRES_PASSWORD: ci-placeholder-not-a-secret
+        run: docker compose down -v --remove-orphans
 
   build-and-push:
     name: 2. Build & Push Immutable Images to Docker Hub
